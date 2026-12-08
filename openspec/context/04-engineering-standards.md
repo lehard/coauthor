@@ -1,6 +1,6 @@
 ---
 owner: lehard
-updated: 2026-11-05
+updated: 2026-12-08
 ---
 # Engineering Standards
 Стек: Python `>=3.14`, Agno `3.1.10` (FastAPI/uvicorn), PostgreSQL 18 + pgvector, Alembic, pytest, Docker Compose. Линт/типы: ruff (line-length 120, E,F,I,UP), mypy + pydantic plugin.
@@ -26,12 +26,8 @@ updated: 2026-11-05
 - Запросы и ответы — модели Pydantic. OpenAPI — контракт для фронтенда, TS-клиент генерируется из него.
 - Ошибки — `application/problem+json` (RFC 9457), обработчики только для своих исключений; тело запроса проверяет сам маршрут, потому что ошибки проверки FastAPI идут через обработчик Agno. `401` отдаёт проверка токена Agno в своём формате.
 - Время — UTC, ISO 8601. Идентификаторы — UUID.
-- `Idempotency-Key` обязателен для утверждения и загрузки файлов.
+- Требования идемпотентности действующих операций определяются их API-спецификациями.
 - Каждый маршрут проекта проверяет доступ к проекту; маршрут без проверки не проходит ревью. Маршруты без проекта (`/api/v1/me`) работают только с записью владельца токена (`sub`), без идентификатора пользователя в адресе или теле.
-
-## Методология
-- SKILL.md и JSON-схемы шаблонов проверяются в CI: схемы валидны, ссылки между документами существуют.
-- Изменения методологии ревьюит методист, не только разработчик.
 
 ## Запуск проверок
 - формат/линт/типы: `./scripts/validate.sh` (тот же гейт в CI), автоформат `./scripts/format.sh`; `git diff --check`
@@ -40,7 +36,6 @@ updated: 2026-11-05
 - миграции в разработке: `./scripts/dev.sh migrate` (на хосте, в базу рабочей копии: `ai`, в worktree `ai_dev_<worktree>`); новая миграция — `alembic revision` из `agno/` с осмысленным именем, проверка на чистой базе через `./scripts/dev.sh test`
 - MCP без модели: `./scripts/mcp_check.sh`; поведение агента — `python -m evals`
 - сборка: `docker compose -p authorled up -d --build` (проект Compose стенда называется явно: в `compose.yaml` нет `name:`); sandbox: `docker build --target sandbox --load -t agno-sandbox:local -f agno/Dockerfile .`
-> TODO: CI-проверки методологии появятся с кодом ядра.
 
 ## Готово, когда
 `./scripts/validate.sh`, `git diff --check` и `pytest` проходят; миграции применяются на чистой базе; изменения OpenAPI отражены в контракте для фронтенда; проверки и их ограничения записаны в `tmp/VERIFY.md` (static, deterministic, model, container, hosted — раздельно).

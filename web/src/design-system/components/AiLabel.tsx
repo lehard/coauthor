@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/popover";
 
 export type AiSource = {
-  /** Methodology code, e.g. "Д5". */
+  /** Short source label, e.g. "Заметка". */
   code: string;
   title: string;
 };

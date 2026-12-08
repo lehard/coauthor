@@ -238,8 +238,8 @@ export function ShelfScreen() {
       <NewStoryDialog
         open={creating}
         onOpenChange={setCreating}
-        onSubmit={async (title, file, template, coverColor) => {
-          const story = await createStory(title, file, template, coverColor);
+        onSubmit={async (title, file, coverColor) => {
+          const story = await createStory(title, file, coverColor);
           // Straight to the draft: the redirect of /p/:id would drop the state.
           void navigate(`/p/${story.id}/d/${story.draftId}/text`, {
             state:

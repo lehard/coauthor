@@ -86,23 +86,13 @@ export type Project = {
   ownerName: string;
 };
 
-/** A new story: its title and, without a manuscript, the structure template it starts from. */
-export type NewProject = Pick<Project, "title" | "desc" | "coverColor"> & {
-  template?: string;
-};
+/** A new empty story. */
+export type NewProject = Pick<Project, "title" | "desc" | "coverColor">;
 
 /** The colour the core gives the next story created without one (openspec/specs/api/stories, «Цвет новой истории»). */
 export type CoverOperation = {
   operation: "nextCoverColor";
   payload: Record<string, never>;
-};
-
-/** A structure template of a new story (openspec/specs/api/stories, «Список каркасов»). */
-export type StoryTemplate = {
-  id: string;
-  name: string;
-  description: string;
-  acts: { name: string; points: { name: string; hint: string }[] }[];
 };
 
 export const SCRIPT_PARTS = {

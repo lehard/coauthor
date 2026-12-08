@@ -612,8 +612,9 @@ quota of Yandex is 1 request per second and 10 000 per hour; raise it through th
 
 ### Library of sources
 
-The co-author grounds its advice on storytelling in books on drama: it searches the library by meaning and words and
-shows the author a checked quotation of at most 300 characters with its reference (openspec/specs/sources/library).
+The library of books on drama is maintained for the future storytelling framework. Its search by meaning and words
+and checked quotations of at most 300 characters remain implemented (openspec/specs/sources/library), but the co-author
+does not have access to the library tools until the new framework is introduced.
 Each book is its canon, one Markdown file `<slug>.md` with a YAML front matter (`title`, `authors`, `language` `ru` or
 `en`; optional `original_year`, `edition_year`, `translator`, `translation_year`, `original_title`) and the text under
 headings of the book's structure, diagrams as `mermaid` blocks, meaningful illustrations as `[Иллюстрация: …]`. The

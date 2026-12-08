@@ -31,21 +31,17 @@ from app.api.schemas import (
     NextCoverColorOut,
     ProjectOut,
     SkippedOut,
-    StoryTemplateOut,
     TextOut,
 )
 from app.auth import Principal, current_principal
 from core import documents as docs
-from core import drafts, imports, snapshots, story_templates, texts, writing
+from core import drafts, imports, snapshots, texts, writing
 from core import projects as stories
 from core.engine import get_engine
 from core.errors import RevisionConflict
 from core.members import Need
 
 router = APIRouter(prefix="/api/v1", tags=["Stories"])
-
-# A broken templates file stops the API at startup (openspec/specs/api/stories, «Каркасы историй»).
-story_templates.templates()
 
 
 def _etag(response: Response, revision: int) -> None:
@@ -95,12 +91,10 @@ def next_cover_color(principal: Principal = Depends(current_principal)) -> NextC
 
 
 def _create_project(principal: Principal, body: dict[str, Any]) -> CreatedProject:
-    unknown = set(body) - {"title", "description", "template", "cover_color"}
+    unknown = set(body) - {"title", "description", "cover_color"}
     if unknown:
         name = sorted(unknown)[0]
         raise Problem(422, "Unprocessable Content", f"Поле «{name}» нельзя задать при создании.")
-    # Without a template the core writes one empty scene heading; with it, the text of the template.
-    text = story_templates.screenplay(body["template"]) if "template" in body else None
     with get_engine().begin() as connection:
         owner = caller_id(connection, principal)
         project, draft_id, script_id = stories.create_project(
@@ -108,8 +102,7 @@ def _create_project(principal: Principal, body: dict[str, Any]) -> CreatedProjec
             owner,
             body.get("title"),
             body.get("description", ""),
-            text,
-            body.get("cover_color", stories.NEXT_COLOR),
+            cover_color=body.get("cover_color", stories.NEXT_COLOR),
         )
     return CreatedProject(project=ProjectOut.model_validate(project), draft_id=draft_id, script_id=script_id)
 
@@ -145,10 +138,6 @@ def _create_project_from_file(principal: Principal, values: dict[str, str], name
                         "properties": {
                             "title": {"type": "string"},
                             "description": {"type": "string"},
-                            "template": {
-                                "type": "string",
-                                "description": "id of a structure template from GET /api/v1/story-templates",
-                            },
                             "cover_color": {
                                 "type": "string",
                                 "description": "a palette colour; without it GET /api/v1/projects/next-cover-color",
@@ -175,22 +164,10 @@ async def create_project(
     request: Request, principal: Principal = Depends(current_principal)
 ) -> CreatedFromFile | CreatedProject:
     if is_multipart(request):
-        # `template` is read only to refuse it by name: a story from a manuscript starts from its text.
-        values, name, data = await read_upload(request, {"title", "template", "cover_color"})
-        if "template" in values:
-            raise Problem(422, "Unprocessable Content", "Поле «template»: история из рукописи создаётся без каркаса.")
+        values, name, data = await read_upload(request, {"title", "cover_color"})
         return await run_in_threadpool(_create_project_from_file, principal, values, name, data)
     body = await read_object(request)
     return await run_in_threadpool(_create_project, principal, body)
-
-
-@router.get(
-    "/story-templates",
-    response_model=list[StoryTemplateOut],
-    summary="Structure templates of a new story: acts and their points with hints",
-)
-def list_story_templates(principal: Principal = Depends(current_principal)) -> list[StoryTemplateOut]:
-    return [StoryTemplateOut.model_validate(found) for found in story_templates.templates()]
 
 
 def _update_project(project_id: uuid.UUID, body: dict[str, Any]) -> ProjectOut:
