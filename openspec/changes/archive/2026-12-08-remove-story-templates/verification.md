@@ -41,3 +41,11 @@ SUGGESTION: нет.
 Синхронизированы `api/agents` (3 modified, 1 added, 2 removed), `api/stories` (1 modified, 1 added, 3 removed), `web/workspace` (4 modified, 1 removed) и `sources/library` (1 added). Сопоставление всех delta-блоков с мастер-спеками проверено; требования вне delta неизменны. `openspec validate --specs`: 48 passed, 0 failed, предупреждения о длине существующих требований (>500 символов), их разбиение вне scope. Готово к архиву.
 
 После архива и merge `origin/main` (Already up to date): повторный `./scripts/validate.sh` — успешно; целевой pytest для `test_story_routes.py`, `test_import_routes.py`, `test_coauthor_tools.py`, `test_sources.py` — 143 passed; `git diff --check` — чисто.
+
+## Сервер (2026-12-08, релиз v0.3.32)
+
+- [Deploy](https://github.com/lehard/coauthor/actions/runs/48079712777) завершён успешно: validate, сборки web и site, деплой, проверки сайта, манифестов и админки.
+- На сервере `HEAD` соответствует тегу `v0.3.32` (`fd7d7a9`), обе ссылки `current` указывают на этот релиз. `agentos-migrate` и остальные одноразовые сервисы завершились с кодом 0, `agentos-api` работает; PostgreSQL, ClamAV, LiteLLM, Phoenix и Authentik healthy. Версии схем: `0020_suggestion_paragraphs` и `b0002_tool_usage_records` (новых миграций нет).
+- Перед обновлением создана резервная копия `20261208T142027Z-v0.3.32.dump` (42 685 770 байт); проверка `pg_restore --list` прошла в deploy. Phoenix слушает только `127.0.0.1:6006`.
+- `https://app.soavtor.app/` и `/os/health` — 200, `/os/agents` без токена — 401, MCP initialize без токена — 401 с Bearer challenge. `scripts/auth_check.sh` на сервере — все 5 проверок успешны. Повторные `deploy/check_site.sh` и `deploy/check_manifest.sh` — успешны (включая 404 и отказ пустого beta-запроса с 422).
+- Не проверялось в production после входа сценариста: создание и импорт сценария без выбора каркаса, свободный разбор текста соавтором; эти сценарии проверены локально до релиза. Модельные вызовы в ходе серверной проверки не выполнялись.
