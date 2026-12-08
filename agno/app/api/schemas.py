@@ -53,23 +53,6 @@ class NextCoverColorOut(BaseModel):
     cover_color: str
 
 
-class TemplatePointOut(_Out):
-    name: str
-    hint: str
-
-
-class TemplateActOut(_Out):
-    name: str
-    points: list[TemplatePointOut]
-
-
-class StoryTemplateOut(_Out):
-    id: str
-    name: str
-    description: str
-    acts: list[TemplateActOut]
-
-
 class DraftOut(_Out):
     id: uuid.UUID
     project_id: uuid.UUID

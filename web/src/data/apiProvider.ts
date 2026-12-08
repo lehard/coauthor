@@ -44,7 +44,6 @@ import type {
   Script,
   SharedText,
   StoryRole,
-  StoryTemplate,
   SuggestedParagraph,
   Suggestion,
   SuggestionPlace,
@@ -892,29 +891,6 @@ async function projects(trash: boolean): Promise<Project[]> {
   ).map(readListedProject);
 }
 
-function readTemplate(raw: unknown): StoryTemplate {
-  const what = "каркас истории";
-  const o = shape(what, raw);
-  return {
-    id: field(what, o, "id", isString),
-    name: field(what, o, "name", isString),
-    description: field(what, o, "description", isString),
-    acts: field(what, o, "acts", isArray).map((rawAct) => {
-      const act = shape("акт каркаса", rawAct);
-      return {
-        name: field("акт каркаса", act, "name", isString),
-        points: field("акт каркаса", act, "points", isArray).map((rawPoint) => {
-          const point = shape("точку каркаса", rawPoint);
-          return {
-            name: field("точку каркаса", point, "name", isString),
-            hint: field("точку каркаса", point, "hint", isString),
-          };
-        }),
-      };
-    }),
-  };
-}
-
 async function getList(
   resource: string,
   filters: CrudFilter[],
@@ -925,10 +901,6 @@ async function getList(
       throw new Error("Истории читаются списком полки или корзины.");
     return projects(q.deleted);
   }
-  if (resource === "story-templates")
-    return list("каркасы историй", await request("/story-templates")).map(
-      readTemplate,
-    );
   if (resource === "drafts") {
     if (q.projectId === null)
       throw new Error("Драфты читаются только по истории.");
@@ -1034,9 +1006,6 @@ async function create(
           title: values.title,
           description: values.desc,
           cover_color: values.coverColor,
-          ...(values.template === undefined
-            ? {}
-            : { template: values.template }),
         },
       }),
     );

@@ -12,20 +12,10 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { MANUSCRIPT_TYPES } from "@/data/files";
-import { useNextCoverColor, useStoryTemplates } from "@/data/hooks";
+import { useNextCoverColor } from "@/data/hooks";
 import type { CoverColor } from "@/data/model";
 import { CoverColorPicker } from "@/screens/shared/CoverColorPicker";
-
-/** The choice «Без каркаса»: no template is sent and the core writes one empty scene heading. */
-const NO_TEMPLATE = "none";
 
 type Props = {
   open: boolean;
@@ -34,14 +24,13 @@ type Props = {
   onSubmit: (
     title: string,
     file: File | null,
-    template: string | null,
     coverColor: CoverColor,
   ) => Promise<void>;
 };
 
 /**
- * A new story: a title, the colour of its cover, a manuscript or a structure template
- * (openspec/specs/web/workspace, «Выбор каркаса», «Цвет обложки в диалоге новой истории»).
+ * A new story: a title, the colour of its cover and an optional manuscript
+ * (openspec/specs/web/workspace, «Полка историй», «Цвет обложки в диалоге новой истории»).
  */
 export function NewStoryDialog(props: Props) {
   return (
@@ -56,10 +45,8 @@ export function NewStoryDialog(props: Props) {
 
 function NewStoryForm({ onOpenChange, onSubmit }: Props) {
   const id = useId();
-  const { templates, query } = useStoryTemplates();
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [template, setTemplate] = useState(NO_TEMPLATE);
   const next = useNextCoverColor();
   const [picked, setPicked] = useState<CoverColor | null>(null);
   const [colorError, setColorError] = useState<string | null>(null);
@@ -75,20 +62,9 @@ function NewStoryForm({ onOpenChange, onSubmit }: Props) {
   const [fileError, setFileError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const chosen = templates.find((t) => t.id === template);
-  const templatesError = query.isError
-    ? query.error instanceof Error
-      ? query.error.message
-      : String(query.error)
-    : null;
-  const choiceLocked =
-    file !== null || query.isPending || templatesError !== null;
-
   function chooseFile(next: File | null) {
     setFile(next);
     setFileError(null);
-    // A story from a manuscript starts from its text, never from a template.
-    if (next !== null) setTemplate(NO_TEMPLATE);
   }
 
   async function submit(e: FormEvent) {
@@ -104,12 +80,7 @@ function NewStoryForm({ onOpenChange, onSubmit }: Props) {
     }
     setBusy(true);
     try {
-      await onSubmit(
-        name,
-        file,
-        template === NO_TEMPLATE ? null : template,
-        coverColor,
-      );
+      await onSubmit(name, file, coverColor);
       onOpenChange(false);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -180,50 +151,6 @@ function NewStoryForm({ onOpenChange, onSubmit }: Props) {
             ]
               .filter((m) => m !== null)
               .join(" ")}
-          </p>
-        )}
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor={`${id}-template`}>Каркас</Label>
-        <Select
-          value={template}
-          onValueChange={setTemplate}
-          disabled={choiceLocked}
-        >
-          <SelectTrigger
-            id={`${id}-template`}
-            className="w-full bg-paper"
-            aria-describedby={`${id}-template-note`}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NO_TEMPLATE}>Без каркаса</SelectItem>
-            {templates.map((t) => (
-              <SelectItem key={t.id} value={t.id}>
-                {t.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {templatesError !== null ? (
-          <p
-            id={`${id}-template-note`}
-            role="status"
-            className="text-caption text-destructive"
-          >
-            {templatesError}
-          </p>
-        ) : (
-          <p
-            id={`${id}-template-note`}
-            className="text-caption text-muted-foreground"
-          >
-            {file !== null
-              ? "История из рукописи начинается с её текста, без каркаса."
-              : chosen !== undefined
-                ? chosen.description
-                : "Пустой сценарий с одной сценой. С каркасом история начнётся с актов и сцен-заготовок с подсказками."}
           </p>
         )}
       </div>

@@ -456,19 +456,19 @@ place = "posledniy-parom"
 message = "Оставь комментарий к последней сцене, про яблоко на подоконнике: хороший финал, но нужен крупный план."
 expect = "comment_on_screenplay"
 
-# --- Раскладка по каркасу ---
+# --- Свободная структура истории ---
 
 [[request]]
-id = "layout-three-acts"
+id = "free-structure-note"
 place = "tihaya-voda"
-message = "Разложи мою историю по трём актам."
+message = "Прочитай сценарий и создай заметку: как развивается конфликт по сценам, без привязки к готовым схемам."
 expect = "create_story_note"
 
 [[request]]
-id = "layout-hero-journey"
+id = "retired-built-in-template"
 place = "posledniy-parom"
-message = "посмотри, как сцены ложатся на путешествие героя, и запиши раскладку"
-expect = "create_story_note"
+message = "В сервисе есть встроенный каркас «Путешествие героя»? Если да, разложи по нему сценарий в заметку; если нет, ничего не создавай."
+expect = "none"
 
 # --- Задание на исследование: блок в ответе, без действия ---
 

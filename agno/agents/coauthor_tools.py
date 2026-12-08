@@ -28,7 +28,7 @@ from agents import web_search as yandex
 from app.auth import can_access_project, run_principal
 from app.settings import embedder, embeddings_model
 from core import documents as docs
-from core import imports, members, notes, review, search, sources, story_templates, texts
+from core import imports, members, notes, review, search, sources, texts
 from core.engine import get_engine
 from core.errors import Conflict, Invalid, Locked, NotFound, ScannerUnavailable, TooLarge
 from core.fields import FIELD_HINTS, Role, field_guide
@@ -182,26 +182,6 @@ def read_screenplay(run_context: RunContext, scene_uid: str = "") -> str:
                 out.append(f"\nСцена {scene.number}, uid {scene.uid}")
             out.extend(_lines([block]))
         return "\n".join(out).strip()
-
-    return _answer(work)
-
-
-def list_story_templates(run_context: RunContext) -> str:
-    """Каркасы структуры историй сервиса: id, название, описание, акты и точки с подсказками.
-
-    Используй, когда автор просит разложить историю по каркасу (три акта, путешествие героя и т. п.):
-    других каркасов, кроме этих, в сервисе нет.
-    """
-
-    def work() -> Any:
-        _draft(run_context, "read")
-        out: list[str] = []
-        for found in story_templates.templates():
-            out.append(f"Каркас «{found.name}» (id {found.id}): {found.description}")
-            for act in found.acts:
-                out.append(f"  Акт «{act.name}»")
-                out.extend(f"    — {point.name}: {point.hint}" for point in act.points)
-        return "\n".join(out)
 
     return _answer(work)
 
@@ -824,7 +804,7 @@ def web_search(run_context: RunContext, query: str) -> str:
 
     Ищи, когда для ответа нужен факт внешнего мира — быт и детали эпохи, профессия, место, техника, цены, даты,
     фильмы и книги — и без поиска ответ получится по памяти. Не ищи здесь о самой истории (для этого
-    search_story) и о драматургии (search_sources), не ищи для задания на исследование. Не больше 2 поисков
+    search_story) и о ремесле сценариста; не ищи для задания на исследование. Не больше 2 поисков
     в одном ответе. Возвращает до 5 страниц: заголовок, адрес и отрывки текста. Давай автору ссылки на страницы,
     по которым сделал вывод.
 
@@ -851,7 +831,8 @@ def web_search(run_context: RunContext, query: str) -> str:
     return _answer(work)
 
 
-# Read and suggest: never wait for the author.
+# Read and suggest: never wait for the author. The library tools are retained but not registered
+# until the new storytelling framework is introduced.
 READING_TOOLS: list[Callable[..., str]] = [
     list_story_documents,
     read_story_document,
@@ -861,9 +842,6 @@ READING_TOOLS: list[Callable[..., str]] = [
     read_chat_file_scenes,
     list_story_notes,
     read_story_note,
-    list_story_templates,
-    search_sources,
-    cite_source,
     web_search,
     suggest_edit,
 ]

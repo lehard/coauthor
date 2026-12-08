@@ -183,7 +183,7 @@ export function Showcase() {
                 {PANGRAM}
               </Paper>
               <div className="flex gap-2">
-                <Button>Утвердить</Button>
+                <Button>Принять</Button>
                 <Button variant="outline">Отложить</Button>
               </div>
             </div>
@@ -199,11 +199,11 @@ export function Showcase() {
               --panel, --shadow-panel, --radius-panel
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              <Button>Утвердить</Button>
+              <Button>Принять</Button>
               <Button variant="outline">Отложить</Button>
               <AiLabel
                 action="Предложил название сцены"
-                sources={[{ code: "Д20", title: "Черновик сцены" }]}
+                sources={[{ code: "Сцена", title: "Черновик сцены" }]}
               />
             </div>
           </div>
@@ -282,9 +282,9 @@ export function Showcase() {
       <Section title="Бумага">
         <Paper className="rounded-lg border p-8">
           <p>
-            Автор открывает документ этапа и видит колонку текста шириной около
-            шестидесяти пяти знаков: такую строку глаз охватывает без усилий, а
-            переносы расставляет сам браузер. Достопримечательности,
+            Автор открывает документ истории и видит колонку текста шириной
+            около шестидесяти пяти знаков: такую строку глаз охватывает без
+            усилий, а переносы расставляет сам браузер. Достопримечательности,
             человеконенавистничество и высокопревосходительство переносятся по
             слогам, если браузер знает правила русского языка.
           </p>
@@ -356,8 +356,8 @@ export function Showcase() {
           <AiLabel
             action="Предложил формулировку темы"
             sources={[
-              { code: "Д1", title: "Карта импульсов" },
-              { code: "Д2", title: "Манифест темы" },
+              { code: "Заметка", title: "Замысел истории" },
+              { code: "Синопсис", title: "Развитие истории" },
             ]}
             acceptedAt={new Date("2026-10-27T10:30:00Z")}
             acceptedBy="Автор"
@@ -367,7 +367,7 @@ export function Showcase() {
           Вариант логлайна
           <AiLabel
             action="Предложил вариант логлайна"
-            sources={[{ code: "Д9", title: "Концепт-вектор" }]}
+            sources={[{ code: "Сценарий", title: "Текст сценария" }]}
           />
         </p>
       </Section>
@@ -398,7 +398,9 @@ export function Showcase() {
             <p className="deco-ai">
               Этот абзац предложил ИИ, автор его принял.
             </p>
-            <p className="deco-stale">Этот абзац устарел после правки Д4.</p>
+            <p className="deco-stale">
+              Этот абзац устарел после изменения синопсиса.
+            </p>
           </Paper>
         </div>
         <Separator />

@@ -18,24 +18,18 @@ export function useStoryActions() {
   const files = useStoryFiles();
 
   // Only a feature film for now (decision 2026-10-31); the data source creates the screenplay
-  // with one empty scene heading, as the core does, from a structure template of the core, or
-  // from a manuscript (import of the core), and the title page is filled here.
+  // with one empty scene heading, as the core does, or from a manuscript (import of the core);
+  // the title page is filled here.
   async function createStory(
     title: string,
     file: File | null,
-    template: string | null,
     coverColor: CoverColor,
   ): Promise<NewStoryFromFile> {
     if (me === undefined)
       throw new Error("Профиль пользователя ещё не загружен.");
     let story: NewStoryFromFile;
-    if (file !== null && template !== null)
-      throw new Error("История из рукописи создаётся без каркаса.");
     if (file === null) {
-      const project: NewProject =
-        template === null
-          ? { title, desc: "", coverColor }
-          : { title, desc: "", coverColor, template };
+      const project: NewProject = { title, desc: "", coverColor };
       const { data } = await create({
         resource: "projects",
         values: project,

@@ -58,7 +58,7 @@
 
 ## Расхождения с контекст-паком (целевое состояние)
 - [ ] Свои маршруты (ADR-002): отложены до ядра. Противоречие в правилах снято: `AGENTS.md` разрешает продуктовые маршруты без LLM только через `base_app`; `overview` описывает текущее отсутствие маршрутов. → `core-*`.
-- [ ] Продуктовое ядро (Д1–Д22, версии, чек-листы, граф связей, утверждения, журнал решений), Alembic, pytest — серия changes по вертикалям: Alembic + pytest + «документ и версия» → утверждение с маршрутом → граф связей и чек-листы. → `core-*`.
+- [x] Отменён план внедрения прежней методологии Д1–Д22 (решение владельца 2026-12-08, `remove-story-templates`). Новый фреймворк будет предметом отдельного change.
 - [x] Модели: DeepSeek (`deepseek-fast` / `deepseek-thinking`) через LiteLLM-прокси; `claude-engineer` — Claude Code на DeepSeek через прокси; `codex-engineer` снимается. → `switch-models-to-deepseek-litellm`.
 - [x] Эмбеддинги: у DeepSeek эмбеддингов в официальном API нет → GigaChat `Embeddings-2` (1024 изм.) через прокси. → `switch-models-to-deepseek-litellm`.
 - [x] Авторизация: Authentik как модуль `auth` в этом репозитории (не отдельный `authorled-auth`), проверка JWT, схема `authentik` в общей БД; ADR-001 и `03-architecture.md` обновлены. → `auth-module` (архив `changes/archive/2026-10-26-auth-module`, проверки в `tmp/VERIFY.md`).
